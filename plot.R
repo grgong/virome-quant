@@ -8,10 +8,11 @@
 # -o  output prefix, writes <prefix>.pdf and <prefix>.png (default: next to the table)
 #
 # vOTUs without reads in the drawn samples are left out. Rows are ordered by their highest RPM.
+# PDF and PNG are rendered via svglite + rsvg-convert (avoiding cairo_pdf glyph-advance rounding).
 
-suppressPackageStartupMessages(library(ComplexHeatmap))
+suppressPackageStartupMessages({library(ComplexHeatmap); library(svglite)})
 ht_opt(message = FALSE)
-# without this ComplexHeatmap warns that it cannot find Arial
+options(device = function(...) grDevices::pdf(file = NULL, ...))
 if (!"Arial" %in% names(pdfFonts())) pdfFonts(Arial = pdfFonts()$Helvetica)
 
 args <- commandArgs(trailingOnly = TRUE)
@@ -29,8 +30,13 @@ GAP <- unit(1.5, "mm")
 gp <- function(...) gpar(fontsize = 6, fontfamily = "Arial", ...)
 
 tab <- read.delim(infile, check.names = FALSE, colClasses = c(sample = "character"))
-first <- grep("\\]$", names(tab))[1]
-if (is.na(first)) stop("no vOTU column in ", infile)
+# vOTU columns are the contiguous suffix whose names end with " [<votu_id>]" (no spaces/slashes in ID)
+is_votu <- grepl(" \\[[A-Za-z0-9_.-]+\\]$", names(tab))
+if (!any(is_votu)) stop("no vOTU column in ", infile)
+non_votu <- which(!is_votu)
+first <- if (length(non_votu)) max(non_votu) + 1L else 1L
+if (first > ncol(tab)) stop("no vOTU column in ", infile)
+
 if (!is.null(flag("-s"))) {
   samples <- trimws(readLines(flag("-s")))
   samples <- unique(samples[samples != "" & !startsWith(samples, "#")])
@@ -40,7 +46,7 @@ if (!is.null(flag("-s"))) {
   samples <- tab$sample
 }
 if (!length(samples)) stop("no samples to draw")
-drawn <- tab[match(samples, tab$sample), ]
+drawn <- tab[match(samples, tab$sample), , drop = FALSE]
 
 votu <- names(tab)[first:ncol(tab)]
 label <- sub(" \\[[^]]*\\]$", "", votu)
@@ -52,18 +58,20 @@ if (!length(keep)) stop("no vOTU has reads in these samples")
 keep <- keep[order(-top[keep])]
 rpm <- rpm[keep, , drop = FALSE]
 label <- label[keep]
-bin <- matrix(as.character(findInterval(rpm, BREAKS)), nrow(rpm))
+bin <- matrix(as.character(findInterval(rpm, BREAKS)), nrow = nrow(rpm))
 n_row <- nrow(bin)
 n_col <- ncol(bin)
 
 # samples with the same value next to each other form a group
 group <- flag("-g")
 if (!is.null(group)) {
-  if (!group %in% names(tab)[seq_len(first - 1)])
-    stop("no column ", group, " in the table; columns: ", paste(names(tab)[2:(first - 1)], collapse = ", "))
-  value <- as.character(drawn[[group]])
-  run <- cumsum(c(TRUE, value[-1] != value[-n_col]))
-  every <- unique(as.character(tab[[group]]))          # colours from the whole table, so they do not change with -s
+  meta_cols <- if (first > 1L) names(tab)[seq_len(first - 1L)] else character(0)
+  if (!group %in% meta_cols)
+    stop("no column ", group, " in the table; columns: ", paste(setdiff(meta_cols, "sample"), collapse = ", "))
+  clean_grp <- function(x) { s <- as.character(x); s[is.na(s) | s == ""] <- "NA"; s }
+  value <- clean_grp(drawn[[group]])
+  run <- if (n_col > 1L) cumsum(c(TRUE, value[-1] != value[-n_col])) else 1L
+  every <- unique(clean_grp(tab[[group]]))             # colours from the whole table, so they do not change with -s
   colour <- setNames(GROUP_COLS[(seq_along(every) - 1) %% length(GROUP_COLS) + 1], every)
 }
 
@@ -79,7 +87,6 @@ build <- function() {
     a$width <- n_col * CELL
   } else {
     title <- value[!duplicated(run)]
-    # turn the titles when one is wider than its group
     wide <- convertWidth(max_text_width(title, gp = gp()), "mm", valueOnly = TRUE) > min(table(run)) * 3.2
     a <- c(a, list(width = n_col * CELL + (max(run) - 1) * GAP,
                    column_split = factor(run), column_gap = GAP,
@@ -102,17 +109,31 @@ paint <- function() {
     legend = convertHeight(ComplexHeatmap:::height(lg), "inch", valueOnly = TRUE))
 }
 
-# the first drawing is only to get the size of the figure
-cairo_pdf(tempfile(fileext = ".pdf"), width = 20, height = 20, family = "Arial")
+# Measure on svglite first, then render final SVG and convert to PDF + 300-dpi PNG with rsvg-convert
+tmp_m <- tempfile(fileext = ".svg")
+svglite(tmp_m, width = 20, height = 20)
 size <- paint()
 invisible(dev.off())
+unlink(tmp_m)
+
 w <- size[["w"]]
 h <- max(size[["h"]], size[["legend"]] + 8 / 25.4)       # the legend can be higher than the heatmap
-cairo_pdf(paste0(out, ".pdf"), width = w, height = h, family = "Arial")
+svg <- tempfile(fileext = ".svg")
+on.exit(unlink(svg), add = TRUE)
+svglite(svg, width = w, height = h)
 invisible(paint())
 invisible(dev.off())
-png(paste0(out, ".png"), width = w, height = h, units = "in", res = 300, type = "cairo", family = "Arial")
-invisible(paint())
-invisible(dev.off())
+
+# Preserve spaces in librsvg (svglite emits CSS white-space: pre which librsvg ignores)
+x <- readLines(svg)
+i <- grep("<svg ", x, fixed = TRUE)[1]
+x[i] <- sub("<svg ", "<svg xml:space='preserve' ", x[i], fixed = TRUE)
+writeLines(x, svg)
+
+if (!nzchar(Sys.which("rsvg-convert"))) stop("rsvg-convert not found on PATH (install librsvg)")
+st1 <- system2("rsvg-convert", c("-f", "pdf", "-o", shQuote(paste0(out, ".pdf")), shQuote(svg)))
+st2 <- system2("rsvg-convert", c("-f", "png", "-d", "300", "-p", "300", "-b", "white",
+                                 "-o", shQuote(paste0(out, ".png")), shQuote(svg)))
+if (st1 != 0 || st2 != 0) stop("rsvg-convert failed")
 
 message(n_row, " vOTUs x ", n_col, " samples -> ", out, ".pdf/.png (", round(w * 25.4), " mm wide)")
