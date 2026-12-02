@@ -14,7 +14,7 @@ pairs, and when the viral genomes are ready they count them in all the reads.
 git clone https://github.com/grgong/virome-quant.git
 cd virome-quant
 conda env create -p ~/envs/virome_quant -f environment.yml
-conda activate virome_quant
+conda activate ~/envs/virome_quant
 export TMPDIR=/scratch/$USER/tmp; mkdir -p $TMPDIR    # the mapping jobs sort their BAM files here
 ```
 
@@ -54,7 +54,7 @@ in a library when these reads cover at least 75 % of its length. If they cover l
 set to 0. RPM is the count per million reads that pass fastp.
 
 ```bash
-conda activate virome_quant
+conda activate ~/envs/virome_quant
 export TMPDIR=/scratch/$USER/tmp
 N=$(awk 'NR>1 && NF' samples.tsv | wc -l)     # number of samples, the same as for the subsample
 j=$(sbatch --parsable -p <partition> --array=1-$N%20 map.sbatch samples.tsv <panel_dir> virome_quant)

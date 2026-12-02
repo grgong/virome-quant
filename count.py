@@ -89,8 +89,9 @@ rpm_nv = {}
 for s in samples:
     sid = s["sample"]
     denom = totals[sid] - viral_sum[sid]
+    assert denom >= 0, f"viral reads ({viral_sum[sid]}) exceed reads_total ({totals[sid]}) for {sid}"
     for u in votus:
-        rpm_nv[sid, u] = (counted[sid, u] / denom * 1e6) if denom > 0 else 0.0
+        rpm_nv[sid, u] = f"{counted[sid, u] / denom * 1e6:.3f}" if denom > 0 else "NA"
 
 by_unit = collections.defaultdict(list)
 for (sid, u), v in rpm.items():
@@ -123,7 +124,7 @@ with open(f"{out}/results/viral_long.tsv", "w") as f:
             f.write("\t".join([sid, *(s[c] for c in meta), u, rep[u]["display_name"],
                                cv[u]["checkv_quality"], cv[u]["miuvig_quality"], cv[u]["completeness"],
                                str(reads[sid, u]), f"{covered[sid, u]:.4f}", str(int(detected)),
-                               str(counted[sid, u]), str(totals[sid]), f"{r:.3f}", f"{rpm_nv[sid, u]:.3f}",
+                               str(counted[sid, u]), str(totals[sid]), f"{r:.3f}", rpm_nv[sid, u],
                                *cols]) + "\n")
 
 det_votus = [u for u in votus if any(rpm[s["sample"], u] > 0 for s in samples)]
