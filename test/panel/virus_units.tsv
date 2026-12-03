@@ -1,0 +1,13 @@
+ref	assembler	length	unit	unit_name	unit_name_aa_identity	display_name	is_representative	best_hit_organism	best_hit_aa_identity	best_hit	lca_lineage
+RPAE_M_C-O-2_k141_196	M	10085	RPAE_M_C-O-2_k141_196	Rhopalosiphum padi iflavirus 1-BJ	94.1	Rhopalosiphum padi iflavirus 1-BJ (94 % aa)	1	Rhopalosiphum padi iflavirus 1-BJ	94.1	DBA64161.1	Viruses;Riboviria;Orthornavirae;Pisuviricota;Pisoniviricetes;Picornavirales;Iflaviridae;Iflavirus;unclassified Iflavirus
+RPAE_S_C-O-2_3	S	10085	RPAE_M_C-O-2_k141_196	Rhopalosiphum padi iflavirus 1-BJ	94.1	Rhopalosiphum padi iflavirus 1-BJ (94 % aa)	0	Rhopalosiphum padi iflavirus 1-BJ	94.1	DBA64161.1	Viruses;Riboviria;Orthornavirae;Pisuviricota;Pisoniviricetes;Picornavirales;Iflaviridae;Iflavirus;unclassified Iflavirus
+RPAE_M_C-W-72-H-1_k141_99	M	10014	RPAE_M_E-B-2_k141_43	Rhopalosiphum padi virus	99.9	Rhopalosiphum padi virus (100 % aa)	0	Rhopalosiphum padi virus	99.9	QWO79067.1	Viruses;Riboviria;Orthornavirae;Pisuviricota;Pisoniviricetes;Picornavirales;Dicistroviridae
+RPAE_M_E-B-2_k141_43	M	10223	RPAE_M_E-B-2_k141_43	Rhopalosiphum padi virus	99.9	Rhopalosiphum padi virus (100 % aa)	1	Rhopalosiphum padi virus	99.9	QWO79067.1	Viruses;Riboviria;Orthornavirae;Pisuviricota;Pisoniviricetes;Picornavirales;Dicistroviridae
+RPAE_S_C-W-72-H-1_2	S	10010	RPAE_M_E-B-2_k141_43	Rhopalosiphum padi virus	99.9	Rhopalosiphum padi virus (100 % aa)	0	Rhopalosiphum padi virus	99.9	QWO79067.1	Viruses;Riboviria;Orthornavirae;Pisuviricota;Pisoniviricetes;Picornavirales;Dicistroviridae
+RPAE_S_E-B-2_1	S	10103	RPAE_M_E-B-2_k141_43	Rhopalosiphum padi virus	99.9	Rhopalosiphum padi virus (100 % aa)	0	Rhopalosiphum padi virus	99.9	QWO79067.1	Viruses;Riboviria;Orthornavirae;Pisuviricota;Pisoniviricetes;Picornavirales;Dicistroviridae
+RPAE_M_C-W-72-H-1_k141_1253	M	1075	RPAE_S_E-B-2_4	Riboviria sp.	96.8	Riboviria sp. (97 % aa)	0	Riboviria sp.	98.0	WWV88912.1	Viruses;Riboviria
+RPAE_M_C-W-72-H-1_k141_984	M	785	RPAE_S_E-B-2_4	Riboviria sp.	96.8	Riboviria sp. (97 % aa)	0	Riboviria sp.	96.6	QJI53487.1	Viruses;Riboviria
+RPAE_M_E-B-2_k141_22	M	2587	RPAE_S_E-B-2_4	Riboviria sp.	96.8	Riboviria sp. (97 % aa)	0	Riboviria sp.	96.7	QJI53487.1	Viruses;Riboviria
+RPAE_S_C-W-72-H-1_168	S	949	RPAE_S_E-B-2_4	Riboviria sp.	96.8	Riboviria sp. (97 % aa)	0	Riboviria sp.	96.8	QJI53487.1	Viruses;Riboviria
+RPAE_S_C-W-72-H-1_85	S	1123	RPAE_S_E-B-2_4	Riboviria sp.	96.8	Riboviria sp. (97 % aa)	0	Aphis glycines virus 2	82.9	ASH89124.1	Viruses
+RPAE_S_E-B-2_4	S	2685	RPAE_S_E-B-2_4	Riboviria sp.	96.8	Riboviria sp. (97 % aa)	1	Riboviria sp.	96.8	QJI53487.1	Viruses;Riboviria

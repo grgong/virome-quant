@@ -1,0 +1,4 @@
+contig_id	contig_length	provirus	proviral_length	gene_count	viral_genes	host_genes	checkv_quality	miuvig_quality	completeness	completeness_method	contamination	kmer_freq	warnings
+RPAE_M_C-O-2_k141_196	10085	No	NA	1	1	0	High-quality	High-quality	99.07	AAI-based (high-confidence)	0.0	1.0	
+RPAE_M_E-B-2_k141_43	10223	No	NA	2	2	0	High-quality	High-quality	100.0	AAI-based (high-confidence)	0.0	1.02	
+RPAE_S_E-B-2_4	2685	No	NA	2	2	0	Medium-quality	Genome-fragment	55.82	AAI-based (high-confidence)	0.0	1.0	

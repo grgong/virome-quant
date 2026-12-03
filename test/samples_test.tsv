@@ -1,0 +1,4 @@
+sample	condition	fastq_1	fastq_2
+C-O-2	almost_non_infected	/projects/alterevo/Transcripto_2024/50-1096091948/00_fastq/C-O-2_R1_001.fastq.gz	/projects/alterevo/Transcripto_2024/50-1096091948/00_fastq/C-O-2_R2_001.fastq.gz
+C-W-72-H-1	moderately_infected	/projects/alterevo/Transcripto_2024/50-1096091948/00_fastq/C-W-72-H-1_R1_001.fastq.gz	/projects/alterevo/Transcripto_2024/50-1096091948/00_fastq/C-W-72-H-1_R2_001.fastq.gz
+E-B-2	highly_infected	/projects/alterevo/Transcripto_2024/50-1096091948/00_fastq/E-B-2_R1_001.fastq.gz	/projects/alterevo/Transcripto_2024/50-1096091948/00_fastq/E-B-2_R2_001.fastq.gz

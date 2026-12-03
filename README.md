@@ -71,11 +71,17 @@ The results are in `virome_quant/results/`:
   carry-over columns (`pct_of_max_same_flowcell` < 0.1 % flags likely index hopping).
 - `viral_rpm.tsv` has the RPM with one line per library and one column per panel vOTU detected in
   at least one library.
+- When the panel directory includes `species_map.tsv` (mapping curated multi-strain vOTUs of the
+  same RNA virus to one species name), `count.py` also writes `viral_species_long.tsv` and
+  `viral_species_rpm.tsv` (summing primary-alignment counts and RPM across strains of each virus
+  species).
 
 ## Plot
 
 ```bash
 Rscript plot.R virome_quant/results/viral_rpm.tsv -s samples_to_plot.txt -g condition -o figure
+# or, for the species-level table when species_map.tsv is present:
+Rscript plot.R virome_quant/results/viral_species_rpm.tsv -s samples_to_plot.txt -g condition -o figure_species
 ```
 
 This draws a heatmap of `viral_rpm.tsv` and saves it as `figure.pdf` and `figure.png`. The vOTUs

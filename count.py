@@ -15,6 +15,10 @@ Metrics per library x vOTU:
 
 Writes outdir/results/viral_long.tsv (every library x panel vOTU) and viral_rpm.tsv (all panel
 vOTUs detected in at least one library; panel_dir is expected to hold the CheckV-filtered targets).
+If panel_dir/species_map.tsv is present (columns: votu, species), also writes species-level
+aggregates viral_species_long.tsv and viral_species_rpm.tsv (summing mutually exclusive primary
+alignments across curated strains of the same virus species; viral_species_rpm.tsv works directly
+with plot.R).
 """
 import collections
 import csv
@@ -132,4 +136,50 @@ with open(f"{out}/results/viral_rpm.tsv", "w") as f:
     f.write("\t".join(["sample", *meta, *(f"{rep[u]['display_name']} [{u}]" for u in det_votus)]) + "\n")
     for s in samples:
         f.write("\t".join([s["sample"], *(s[c] for c in meta), *(f"{rpm[s['sample'], u]:.3f}" for u in det_votus)]) + "\n")
-print(f"{len(votus)} panel vOTUs, {len(det_votus)} detected in at least one library -> {out}/results/")
+
+sp_path = f"{panel}/species_map.tsv"
+if os.path.exists(sp_path):
+    sp_rows = read_tsv(sp_path)
+    sp_map = {}
+    sp_votus = collections.defaultdict(list)
+    for r in sp_rows:
+        u, sp = r["votu"].strip(), r["species"].strip()
+        assert u and sp, f"empty votu or species in {sp_path}"
+        assert u not in sp_map, f"duplicate votu {u} in {sp_path}"
+        sp_map[u] = sp
+        sp_votus[sp].append(u)
+    assert set(sp_map) == set(votus), "species_map.tsv and panel vOTUs do not match"
+    species_list = list(sp_votus)
+    sp_rpm = {}
+    with open(f"{out}/results/viral_species_long.tsv", "w") as f:
+        f.write("\t".join(["sample", *meta, "species", "n_votus", "n_votus_detected",
+                           "max_covered_fraction", "reads_id90", "reads", "reads_total",
+                           "rpm", "rpm_nonviral"]) + "\n")
+        for s in samples:
+            sid = s["sample"]
+            denom = totals[sid] - viral_sum[sid]
+            for sp in species_list:
+                us = sp_votus[sp]
+                n_det = sum(1 for u in us if covered[sid, u] >= MIN_COVERED)
+                max_cov = max(covered[sid, u] for u in us)
+                raw_id90 = sum(reads[sid, u] for u in us)
+                cnt = sum(counted[sid, u] for u in us)
+                r_val = cnt / totals[sid] * 1e6
+                r_nv = f"{cnt / denom * 1e6:.3f}" if denom > 0 else "NA"
+                sp_rpm[sid, sp] = r_val
+                f.write("\t".join([sid, *(s[c] for c in meta), sp, str(len(us)), str(n_det),
+                                   f"{max_cov:.4f}", str(raw_id90), str(cnt), str(totals[sid]),
+                                   f"{r_val:.3f}", r_nv]) + "\n")
+    det_species = [sp for sp in species_list if any(sp_rpm[s["sample"], sp] > 0 for s in samples)]
+    def sp_hdr(sp):
+        n = len(sp_votus[sp])
+        return f"{sp} [{n}_vOTU{'s' if n > 1 else ''}]"
+    with open(f"{out}/results/viral_species_rpm.tsv", "w") as f:
+        f.write("\t".join(["sample", *meta, *(sp_hdr(sp) for sp in det_species)]) + "\n")
+        for s in samples:
+            f.write("\t".join([s["sample"], *(s[c] for c in meta),
+                               *(f"{sp_rpm[s['sample'], sp]:.3f}" for sp in det_species)]) + "\n")
+    print(f"{len(votus)} panel vOTUs ({len(det_votus)} detected), "
+          f"{len(species_list)} species ({len(det_species)} detected) -> {out}/results/")
+else:
+    print(f"{len(votus)} panel vOTUs, {len(det_votus)} detected in at least one library -> {out}/results/")
